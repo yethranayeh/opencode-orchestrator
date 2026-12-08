@@ -1,0 +1,26 @@
+name: Check agents
+
+on:
+  push:
+  pull_request:
+  # Weekly, so a new OpenCode release that stops loading the agents shows up here
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenCode
+        run: |
+          curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
+          echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
+
+      - name: Show the OpenCode version
+        run: opencode --version
+
+      - name: Check that OpenCode loads the agents
+        run: bash scripts/check-agents.sh
