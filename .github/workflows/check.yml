@@ -1,4 +1,4 @@
-name: Check agents
+name: Check
 
 on:
   push:
@@ -19,8 +19,13 @@ jobs:
           curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
           echo "$HOME/.opencode/bin" >> "$GITHUB_PATH"
 
-      - name: Show the OpenCode version
-        run: opencode --version
-
       - name: Check that OpenCode loads the agents
         run: bash scripts/check-agents.sh
+
+      - name: Check the scripts parse
+        run: |
+          for f in scripts/*.sh evals/*.sh evals/lib/*.sh evals/probes/*/*.sh; do bash -n "$f"; done
+          python3 -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' scripts/*.py evals/lib/*.py
+
+      - name: Check the eval plan
+        run: evals/run.sh --model provider/model --a agents/worker.md --b agents/legwork.md --dry
